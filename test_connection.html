@@ -12,8 +12,8 @@
 
   <script>
     // 1. Replace these two values from Supabase -> Connect (or Project Settings -> Data API / API Keys)
-    const SUPABASE_URL = '[https://jlnedmqcvysknwzdfcsi.supabase.co](https://jlnedmqcvysknwzdfcsi.supabase.co)';
-    const SUPABASE_ANON_KEY = sb_publishable_sPF0cV90uCDRwWI4ckIfLg_UPFlnzOV;
+    const SUPABASE_URL = 'https://jlnedmqcvysknwzdfcsi.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_sPF0cV90uCDRwWI4ckIfLg_UPFlnzOV';
 
     // 2. Initialize the Supabase client
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -23,7 +23,7 @@
       const output = document.getElementById('output');
 
       const { data, error } = await db
-        .from('market_transaction_details')
+        .from('market_records')
         .select('*')
         .limit(5);
 
