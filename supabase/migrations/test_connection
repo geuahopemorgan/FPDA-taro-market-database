@@ -1,1 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Supabase Connection Test</title>
+  <!-- Load Supabase JS client directly from CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body style="font-family: sans-serif; padding: 2rem;">
+  <h2>FPDA Taro Market — Connection Test</h2>
+  <pre id="output">Running test query...</pre>
 
+  <script>
+    // 1. Replace these two values from Supabase -> Connect (or Project Settings -> Data API / API Keys)
+    const SUPABASE_URL = https://jlnedmqcvysknwzdfcsi.supabase.co/rest/v1/;
+    const SUPABASE_ANON_KEY = sb_publishable_sPF0cV90uCDRwWI4ckIfLg_UPFlnzOV;
+
+    // 2. Initialize the Supabase client
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // 3. Run a test SELECT query on your table
+    async function testQuery() {
+      const output = document.getElementById('output');
+
+      const { data, error } = await db
+        .from('market_transaction_details')
+        .select('*')
+        .limit(5);
+
+      if (error) {
+        output.textContent = '❌ Error:\n' + JSON.stringify(error, null, 2);
+      } else {
+        output.textContent = '✅ Connected! Rows returned:\n' + JSON.stringify(data, null, 2);
+      }
+    }
+
+    testQuery();
+  </script>
+</body>
+</html>
