@@ -1,1 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FPDA Taro Market Database</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --fpda-green: #0F8C58;
+      --fpda-dark: #0B6B43;
+      --fpda-sage: #96B87A;
+      --fpda-sage-hover: #85a869;
+      --card-bg: #ffffff;
+      --text-dark: #162920;
+      --text-muted: #4b6357;
+      --border: #d4e3db;
+      --error-bg: #fdf2f2;
+      --error-text: #9b1c1c;
+    }
 
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--fpda-green);
+      color: #ffffff;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top sage bar matching fpda.com.pg */
+    .top-banner {
+      background-color: var(--fpda-sage);
+      color: #2c3e26;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.04em;
+      padding: 0.55rem 1.25rem;
+      text-transform: uppercase;
+    }
+
+    .container {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    .top-banner .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    header {
+      padding: 1.75rem 0 1.25rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 1.15rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-logo {
+      width: 78px;
+      height: 78px;
+      object-fit: contain;
+      border-radius: 50%;
+      background-color: var(--fpda-green);
+      flex-shrink: 0;
+    }
+
+    header h1 {
+      margin: 0 0 0.2rem;
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    header p {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 0.95rem;
+    }
+
+    main.container {
+      padding-top: 1.5rem;
+      padding-bottom: 3rem;
+      flex: 1;
+    }
+
+    /* Toolbar styled like FPDA's dark-green container */
+    .toolbar {
+      background-color: var(--fpda-dark);
+      padding: 1rem 1.25rem;
+      border-radius: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+    }
+
+    .controls-left {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      flex: 1 1 300px;
+    }
+
+    input[type="search"] {
+      flex: 1 1 250px;
+      padding: 0.6rem 0.85rem;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 6px;
+      background-color: var(--fpda-dark);
+      color: #ffffff;
+      font-size: 0.95rem;
+    }
+
+    input[type="search"]::placeholder {
+      color: rgba(255, 255, 255, 0.75);
+    }
+
+    input[type="search"]:focus {
+      outline: none;
+      border-color: var(--fpda-sage);
+    }
+
+    button {
+      padding: 0.6rem 1.15rem;
+      border: none;
+      border-radius: 6px;
+      background-color: var(--fpda-sage);
+      color: #1f3319;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: var(--fpda-sage-hover);
+    }
+
+    .status {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 500;
+    }
+
+    /* White data card for crisp table readability */
+    .card {
+      background-color: var(--card-bg);
+      color: var(--text-dark);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 0.75rem 0.95rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background-color: #e7f2ec;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.78rem;
+      letter-spacing: 0.03em;
+      color: var(--fpda-dark);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background-color: #f4faf7;
+    }
+
+    .message {
+      padding: 2rem 1.5rem;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .error-box {
+      background-color: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid #f8b4b4;
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.25rem;
+      white-space: pre-wrap;
+      font-size: 0.9rem;
+    }
+
+    footer {
+      background-color: var(--fpda-dark);
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 0.85rem;
+      padding: 1.1rem 0;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-banner">
+    <div class="container">
+      <span>Fresh Produce Development Agency</span>
+      <span>Taro Market Information System</span>
+    </div>
+  </div>
+
+  <header>
+    <div class="container">
+      <div class="brand-row">
+        <img
+          src="fpda-logo.png"
+          alt="Fresh Produce Development Agency Logo"
+          class="brand-logo"
+          onerror="this.style.display='none'"
+        />
+        <div>
+          <h1>FPDA Taro Market Database</h1>
+          <p>Live market records connected to Supabase</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="toolbar">
+      <div class="controls-left">
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="Filter rows by any value..."
+          aria-label="Filter rows"
+        />
+        <button id="refreshBtn" type="button">Refresh Data</button>
+      </div>
+      <div id="statusText" class="status">Loading...</div>
+    </div>
+
+    <div id="errorBox" class="error-box" hidden></div>
+
+    <div class="card">
+      <div id="contentArea" class="message">Loading records from Supabase...</div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      FPDA Haus, Levels 2 &amp; 3, McWilliam Street, Goroka 3441, EHP, Papua New Guinea
+    </div>
+  </footer>
+
+  <script>
+    const SUPABASE_URL = 'https://jlnedmqcvysknwzdfcsi.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_sPF0cV90uCDRwWI4ckIfLg_UPFlnzOV';
+    const TABLE_NAME = 'market_records'; // Change to 'market_transaction_details' if preferred
+
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const searchInput = document.getElementById('searchInput');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const statusText = document.getElementById('statusText');
+    const errorBox = document.getElementById('errorBox');
+    const contentArea = document.getElementById('contentArea');
+
+    let allRows = [];
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatCell(value) {
+      if (value === null || value === undefined) return '—';
+      if (typeof value === 'object') return JSON.stringify(value);
+      return String(value);
+    }
+
+    function renderTable(rows) {
+      if (!rows.length) {
+        contentArea.className = 'message';
+        contentArea.textContent = allRows.length
+          ? 'No matching records for your current search filter.'
+          : `No rows found in "${TABLE_NAME}". Add rows in Supabase Table Editor to see them here.`;
+        statusText.textContent = `Showing 0 of ${allRows.length} rows`;
+        return;
+      }
+
+      const columns = Array.from(
+        rows.reduce((set, row) => {
+          Object.keys(row).forEach((key) => set.add(key));
+          return set;
+        }, new Set())
+      );
+
+      const thead = `<thead><tr>${columns
+        .map((col) => `<th>${escapeHtml(col)}</th>`)
+        .join('')}</tr></thead>`;
+
+      const tbody = `<tbody>${rows
+        .map(
+          (row) =>
+            `<tr>${columns
+              .map((col) => `<td>${escapeHtml(formatCell(row[col]))}</td>`)
+              .join('')}</tr>`
+        )
+        .join('')}</tbody>`;
+
+      contentArea.className = 'table-wrap';
+      contentArea.innerHTML = `<table>${thead}${tbody}</table>`;
+      statusText.textContent = `Showing ${rows.length} of ${allRows.length} rows`;
+    }
+
+    function applyFilter() {
+      const term = searchInput.value.trim().toLowerCase();
+      if (!term) {
+        renderTable(allRows);
+        return;
+      }
+      const filtered = allRows.filter((row) =>
+        Object.values(row).some((val) =>
+          formatCell(val).toLowerCase().includes(term)
+        )
+      );
+      renderTable(filtered);
+    }
+
+    async function loadRecords() {
+      errorBox.hidden = true;
+      errorBox.textContent = '';
+      statusText.textContent = 'Fetching data...';
+
+      const { data, error } = await db
+        .from(TABLE_NAME)
+        .select('*')
+        .limit(200);
+
+      if (error) {
+        statusText.textContent = 'Error loading data';
+        errorBox.hidden = false;
+        errorBox.textContent = JSON.stringify(error, null, 2);
+        contentArea.className = 'message';
+        contentArea.textContent = 'Could not load records.';
+        return;
+      }
+
+      allRows = data || [];
+      applyFilter();
+    }
+
+    searchInput.addEventListener('input', applyFilter);
+    refreshBtn.addEventListener('click', loadRecords);
+
+    loadRecords();
+  </script>
+</body>
+</html>
