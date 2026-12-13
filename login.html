@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FPDA Taro Market Database — Staff Login</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --fpda-green: #0F8C58;
+      --fpda-dark: #0B6B43;
+      --fpda-sage: #96B87A;
+      --card-bg: #ffffff;
+      --text-dark: #162920;
+      --text-muted: #4b6357;
+      --border: #cfe0d6;
+      --error-bg: #fdf2f2;
+      --error-text: #9b1c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--fpda-green);
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-banner {
+      background-color: var(--fpda-sage);
+      color: #2c3e26;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.04em;
+      padding: 0.55rem 1.25rem;
+      text-transform: uppercase;
+    }
+
+    .top-banner .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .login-card {
+      background-color: var(--card-bg);
+      color: var(--text-dark);
+      width: 100%;
+      max-width: 420px;
+      border-radius: 10px;
+      padding: 2rem 1.75rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    }
+
+    .brand-header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .brand-logo {
+      width: 82px;
+      height: 82px;
+      object-fit: contain;
+      border-radius: 50%;
+      background-color: var(--fpda-green);
+      margin-bottom: 0.75rem;
+    }
+
+    .brand-header h1 {
+      margin: 0 0 0.25rem;
+      font-size: 1.35rem;
+      color: var(--fpda-dark);
+    }
+
+    .brand-header p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .field {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 0.35rem;
+    }
+
+    input[type="email"],
+    input[type="password"] {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      color: var(--text-dark);
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--fpda-green);
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      padding: 0.72rem 1rem;
+      margin-top: 0.4rem;
+      border: none;
+      border-radius: 6px;
+      background-color: var(--fpda-green);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    button[type="submit"]:hover {
+      background-color: var(--fpda-dark);
+    }
+
+    button[type="submit"]:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .error-box {
+      background-color: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid #f8b4b4;
+      border-radius: 6px;
+      padding: 0.7rem 0.85rem;
+      font-size: 0.86rem;
+      margin-bottom: 1rem;
+    }
+
+    .footer-link {
+      margin-top: 1.1rem;
+      text-align: center;
+      font-size: 0.85rem;
+    }
+
+    .footer-link a {
+      color: var(--fpda-dark);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .footer-link a:hover {
+      text-decoration: underline;
+    }
+
+    footer {
+      background-color: var(--fpda-dark);
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 0.82rem;
+      padding: 1rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-banner">
+    <div class="container">
+      <span>Fresh Produce Development Agency</span>
+      <span>Authorized Staff Login</span>
+    </div>
+  </div>
+
+  <main>
+    <div class="login-card">
+      <div class="brand-header">
+        <img
+          src="fpda%20logo.png"
+          alt="Fresh Produce Development Agency Logo"
+          class="brand-logo"
+          onerror="this.style.display='none'"
+        />
+        <h1>FPDA Staff Sign In</h1>
+        <p>Enter your authorized account credentials</p>
+      </div>
+
+      <div id="errorBox" class="error-box" hidden></div>
+
+      <form id="loginForm">
+        <div class="field">
+          <label for="email">Email Address</label>
+          <input id="email" type="email" autocomplete="email" required placeholder="officer@fpda.com.pg" />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="current-password" required placeholder="••••••••" />
+        </div>
+        <button id="loginBtn" type="submit">Sign In</button>
+      </form>
+
+      <div class="footer-link">
+        <a href="index.html">&larr; Back to Home Page</a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    FPDA Haus, Levels 2 &amp; 3, McWilliam Street, Goroka 3441, EHP, Papua New Guinea
+  </footer>
+
+  <script>
+    const SUPABASE_URL = 'https://jlnedmqcvysknwzdfcsi.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_sPF0cV90uCDRwWI4ckIfLg_UPFlnzOV';
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const loginForm = document.getElementById('loginForm');
+    const loginBtn = document.getElementById('loginBtn');
+    const errorBox = document.getElementById('errorBox');
+
+    db.auth.getSession().then(({ data: { session } }) => {
+      if (session) {
+        window.location.replace('data-entry.html');
+      }
+    });
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorBox.hidden = true;
+      loginBtn.disabled = true;
+      loginBtn.textContent = 'Signing in...';
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      const { error } = await db.auth.signInWithPassword({ email, password });
+
+      if (error) {
+        errorBox.hidden = false;
+        errorBox.textContent = error.message || 'Invalid email or password.';
+        loginBtn.disabled = false;
+        loginBtn.textContent = 'Sign In';
+        return;
+      }
+
+      window.location.replace('data-entry.html');
+    });
+  </script>
+</body>
+</html>
