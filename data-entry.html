@@ -1,1 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FPDA Taro Market Database — Data Entry</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --fpda-green: #0F8C58;
+      --fpda-dark: #0B6B43;
+      --fpda-sage: #96B87A;
+      --fpda-sage-hover: #85a869;
+      --card-bg: #ffffff;
+      --text-dark: #162920;
+      --text-muted: #4b6357;
+      --border: #d4e3db;
+      --error-bg: #fdf2f2;
+      --error-text: #9b1c1c;
+    }
 
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--fpda-green);
+      color: #ffffff;
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-banner {
+      background-color: var(--fpda-sage);
+      color: #2c3e26;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.04em;
+      padding: 0.55rem 1.25rem;
+      text-transform: uppercase;
+    }
+
+    .container {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    .top-banner .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    header {
+      padding: 1.4rem 0 1.15rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .header-flex {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 1.1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-logo {
+      width: 70px;
+      height: 70px;
+      object-fit: contain;
+      border-radius: 50%;
+      background-color: var(--fpda-green);
+      flex-shrink: 0;
+    }
+
+    header h1 {
+      margin: 0 0 0.2rem;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    header p {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 0.9rem;
+    }
+
+    .user-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background-color: var(--fpda-dark);
+      padding: 0.5rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.86rem;
+    }
+
+    .signout-btn {
+      background-color: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 0.35rem 0.7rem;
+      font-size: 0.78rem;
+    }
+
+    .signout-btn:hover {
+      background-color: rgba(255, 255, 255, 0.28);
+    }
+
+    main.container {
+      padding-top: 1.25rem;
+      padding-bottom: 3rem;
+      flex: 1;
+    }
+
+    .toolbar {
+      background-color: var(--fpda-dark);
+      padding: 0.95rem 1.15rem;
+      border-radius: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.15rem;
+    }
+
+    .controls-left {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      flex: 1 1 320px;
+    }
+
+    input[type="search"] {
+      flex: 1 1 220px;
+      padding: 0.55rem 0.8rem;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 6px;
+      background-color: var(--fpda-dark);
+      color: #ffffff;
+      font-size: 0.92rem;
+    }
+
+    input[type="search"]::placeholder {
+      color: rgba(255, 255, 255, 0.75);
+    }
+
+    button {
+      padding: 0.55rem 1rem;
+      border: none;
+      border-radius: 6px;
+      background-color: var(--fpda-sage);
+      color: #1f3319;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: var(--fpda-sage-hover);
+    }
+
+    .status {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.95);
+      font-weight: 600;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      color: var(--text-dark);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 0.6rem 0.8rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background-color: #e7f2ec;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.76rem;
+      letter-spacing: 0.03em;
+      color: var(--fpda-dark);
+    }
+
+    td.readonly-cell {
+      background-color: #f7faf8;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    td.editable-cell {
+      cursor: text;
+      min-width: 120px;
+    }
+
+    td.editable-cell:hover {
+      background-color: #eef7f2;
+    }
+
+    td.editable-cell:focus {
+      outline: 2px solid var(--fpda-green);
+      outline-offset: -2px;
+      background-color: #ffffff;
+    }
+
+    td.saving-cell {
+      background-color: #fff8db;
+    }
+
+    td.saved-cell {
+      background-color: #dcfce7;
+      transition: background-color 0.8s ease;
+    }
+
+    td.error-cell {
+      background-color: #fee2e2;
+    }
+
+    .message {
+      padding: 2rem 1.5rem;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .error-box {
+      background-color: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid #f8b4b4;
+      border-radius: 8px;
+      padding: 0.9rem 1.15rem;
+      margin-bottom: 1.15rem;
+      white-space: pre-wrap;
+      font-size: 0.88rem;
+    }
+
+    footer {
+      background-color: var(--fpda-dark);
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 0.85rem;
+      padding: 1.1rem 0;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-banner">
+    <div class="container">
+      <span>Fresh Produce Development Agency</span>
+      <span>Taro Market Data Entry Grid</span>
+    </div>
+  </div>
+
+  <header>
+    <div class="container header-flex">
+      <div class="brand-row">
+        <img
+          src="fpda%20logo.png"
+          alt="Fresh Produce Development Agency Logo"
+          class="brand-logo"
+          onerror="this.style.display='none'"
+        />
+        <div>
+          <h1>FPDA Taro Market Database</h1>
+          <p>Click any cell to edit or add a row — changes save automatically</p>
+        </div>
+      </div>
+
+      <div class="user-bar">
+        <span id="userEmail">Checking session...</span>
+        <button id="signOutBtn" type="button" class="signout-btn">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="toolbar">
+      <div class="controls-left">
+        <button id="addRowBtn" type="button">+ Add New Row</button>
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="Filter rows..."
+          aria-label="Filter rows"
+        />
+        <button id="refreshBtn" type="button">Refresh</button>
+      </div>
+      <div id="statusText" class="status">Verifying access...</div>
+    </div>
+
+    <div id="errorBox" class="error-box" hidden></div>
+
+    <div class="card">
+      <div id="contentArea" class="message">Verifying user session...</div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      FPDA Haus, Levels 2 &amp; 3, McWilliam Street, Goroka 3441, EHP, Papua New Guinea
+    </div>
+  </footer>
+
+  <script>
+    const SUPABASE_URL = 'https://jlnedmqcvysknwzdfcsi.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_sPF0cV90uCDRwWI4ckIfLg_UPFlnzOV';
+    const TABLE_NAME = 'market_records';
+    const READONLY_COLUMNS = new Set(['id', 'created_at', 'updated_at']);
+
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const userEmailEl = document.getElementById('userEmail');
+    const signOutBtn = document.getElementById('signOutBtn');
+    const addRowBtn = document.getElementById('addRowBtn');
+    const searchInput = document.getElementById('searchInput');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const statusText = document.getElementById('statusText');
+    const errorBox = document.getElementById('errorBox');
+    const contentArea = document.getElementById('contentArea');
+
+    let allRows = [];
+    let columns = [];
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function normalizeValue(rawText) {
+      const trimmed = rawText.trim();
+      if (trimmed === '' || trimmed === '—' || trimmed.toUpperCase() === 'NULL') {
+        return null;
+      }
+      return trimmed;
+    }
+
+    function formatDisplay(value) {
+      if (value === null || value === undefined) return '';
+      if (typeof value === 'object') return JSON.stringify(value);
+      return String(value);
+    }
+
+    function showError(errObj) {
+      errorBox.hidden = false;
+      errorBox.textContent = typeof errObj === 'string'
+        ? errObj
+        : JSON.stringify(errObj, null, 2);
+    }
+
+    function clearError() {
+      errorBox.hidden = true;
+      errorBox.textContent = '';
+    }
+
+    async function saveCell(cellEl, rowIndex, col) {
+      const row = allRows[rowIndex];
+      if (!row) return;
+
+      const nextVal = normalizeValue(cellEl.innerText);
+      const prevVal = row[col] ?? null;
+
+      if (!row._isDraft && String(prevVal ?? '') === String(nextVal ?? '')) {
+        cellEl.innerText = formatDisplay(prevVal);
+        return;
+      }
+
+      cellEl.classList.remove('saved-cell', 'error-cell');
+      cellEl.classList.add('saving-cell');
+      statusText.textContent = 'Saving to Supabase...';
+      clearError();
+
+      if (row._isDraft) {
+        const payload = {};
+        columns.forEach((c) => {
+          if (READONLY_COLUMNS.has(c)) return;
+          if (c === col) {
+            payload[c] = nextVal;
+          } else if (row[c] !== undefined && row[c] !== null && row[c] !== '') {
+            payload[c] = row[c];
+          }
+        });
+
+        const { data, error } = await db
+          .from(TABLE_NAME)
+          .insert(payload)
+          .select()
+          .single();
+
+        cellEl.classList.remove('saving-cell');
+
+        if (error) {
+          cellEl.classList.add('error-cell');
+          statusText.textContent = 'Save failed';
+          showError(error);
+          return;
+        }
+
+        allRows[rowIndex] = { ...data, _isDraft: false };
+        cellEl.classList.add('saved-cell');
+        statusText.textContent = 'New row saved ✓';
+        renderTable(getFilteredRows());
+        return;
+      }
+
+      const { data, error } = await db
+        .from(TABLE_NAME)
+        .update({ [col]: nextVal })
+        .eq('id', row.id)
+        .select()
+        .single();
+
+      cellEl.classList.remove('saving-cell');
+
+      if (error) {
+        cellEl.classList.add('error-cell');
+        statusText.textContent = 'Update failed';
+        showError(error);
+        return;
+      }
+
+      allRows[rowIndex] = { ...data, _isDraft: false };
+      cellEl.innerText = formatDisplay(data[col]);
+      cellEl.classList.add('saved-cell');
+      statusText.textContent = 'Saved ✓';
+      setTimeout(() => cellEl.classList.remove('saved-cell'), 1200);
+    }
+
+    function getFilteredRows() {
+      const term = searchInput.value.trim().toLowerCase();
+      if (!term) return allRows;
+      return allRows.filter((row) =>
+        columns.some((col) => formatDisplay(row[col]).toLowerCase().includes(term))
+      );
+    }
+
+    function renderTable(rowsToShow) {
+      if (!columns.length) {
+        contentArea.className = 'message';
+        contentArea.textContent = `No columns found in "${TABLE_NAME}".`;
+        return;
+      }
+
+      if (!rowsToShow.length) {
+        contentArea.className = 'message';
+        contentArea.textContent = 'No matching rows. Click "+ Add New Row" to enter a record.';
+        return;
+      }
+
+      const thead = `<thead><tr>${columns
+        .map((col) => `<th>${escapeHtml(col)}</th>`)
+        .join('')}</tr></thead>`;
+
+      const tbodyHtml = rowsToShow
+        .map((row) => {
+          const actualIndex = allRows.indexOf(row);
+          const cellsHtml = columns
+            .map((col) => {
+              const isReadonly = READONLY_COLUMNS.has(col);
+              const valText = escapeHtml(formatDisplay(row[col]));
+              if (isReadonly) {
+                const label = row._isDraft && col === 'id' ? 'New' : valText;
+                return `<td class="readonly-cell">${label}</td>`;
+              }
+              return `<td class="editable-cell" contenteditable="true" data-row="${actualIndex}" data-col="${escapeHtml(col)}">${valText}</td>`;
+            })
+            .join('');
+          return `<tr>${cellsHtml}</tr>`;
+        })
+        .join('');
+
+      contentArea.className = 'table-wrap';
+      contentArea.innerHTML = `<table>${thead}<tbody>${tbodyHtml}</tbody></table>`;
+
+      contentArea.querySelectorAll('td.editable-cell').forEach((cell) => {
+        cell.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            cell.blur();
+          }
+        });
+        cell.addEventListener('blur', () => {
+          const rIdx = Number(cell.dataset.row);
+          const colName = cell.dataset.col;
+          saveCell(cell, rIdx, colName);
+        });
+      });
+    }
+
+    function addDraftRow() {
+      if (!columns.length) return;
+      const draft = { _isDraft: true };
+      columns.forEach((col) => {
+        draft[col] = col === 'record_reference' ? 'AUTO-GENERATED BY FPDATMIS' : null;
+      });
+      allRows.unshift(draft);
+      renderTable(getFilteredRows());
+      statusText.textContent = 'Draft row added — edit a cell to save automatically';
+    }
+
+    async function loadRecords() {
+      clearError();
+      statusText.textContent = 'Fetching data...';
+
+      const { data, error } = await db
+        .from(TABLE_NAME)
+        .select('*')
+        .order('id', { ascending: true })
+        .limit(200);
+
+      if (error) {
+        statusText.textContent = 'Error loading data';
+        showError(error);
+        contentArea.className = 'message';
+        contentArea.textContent = 'Could not load records.';
+        return;
+      }
+
+      allRows = (data || []).map((r) => ({ ...r, _isDraft: false }));
+      if (allRows.length) {
+        columns = Array.from(
+          allRows.reduce((set, row) => {
+            Object.keys(row).forEach((k) => {
+              if (!k.startsWith('_')) set.add(k);
+            });
+            return set;
+          }, new Set())
+        );
+      }
+
+      renderTable(getFilteredRows());
+      statusText.textContent = `${allRows.length} rows ready`;
+    }
+
+    async function initAuthAndLoad() {
+      const { data: { session } } = await db.auth.getSession();
+      if (!session) {
+        window.location.replace('login.html');
+        return;
+      }
+
+      userEmailEl.textContent = session.user.email;
+      await loadRecords();
+    }
+
+    db.auth.onAuthStateChange((_event, session) => {
+      if (!session) {
+        window.location.replace('login.html');
+      }
+    });
+
+    signOutBtn.addEventListener('click', async () => {
+      await db.auth.signOut();
+      window.location.replace('login.html');
+    });
+
+    addRowBtn.addEventListener('click', addDraftRow);
+    searchInput.addEventListener('input', () => renderTable(getFilteredRows()));
+    refreshBtn.addEventListener('click', loadRecords);
+
+    initAuthAndLoad();
+  </script>
+</body>
+</html>
