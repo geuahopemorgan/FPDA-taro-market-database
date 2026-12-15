@@ -145,17 +145,27 @@
       display: flex;
       flex-wrap: wrap;
       gap: 0.6rem;
-      flex: 1 1 320px;
+      flex: 1 1 360px;
+      align-items: center;
     }
 
+    select,
     input[type="search"] {
-      flex: 1 1 220px;
       padding: 0.55rem 0.8rem;
       border: 1px solid rgba(255, 255, 255, 0.45);
       border-radius: 6px;
       background-color: var(--fpda-dark);
       color: #ffffff;
       font-size: 0.92rem;
+    }
+
+    select {
+      min-width: 195px;
+      font-weight: 600;
+    }
+
+    input[type="search"] {
+      flex: 1 1 200px;
     }
 
     input[type="search"]::placeholder {
@@ -298,7 +308,7 @@
         />
         <div>
           <h1>FPDA Taro Market Database</h1>
-          <p>Click any cell to edit or add a row — changes save automatically</p>
+          <p>Select a table and edit or add rows — changes save automatically</p>
         </div>
       </div>
 
@@ -312,6 +322,11 @@
   <main class="container">
     <div class="toolbar">
       <div class="controls-left">
+        <select id="tableSelect" aria-label="Select database table">
+          <option value="market_records">market_records</option>
+          <option value="production_records">production_records</option>
+          <option value="survey_table">survey_table</option>
+        </select>
         <button id="addRowBtn" type="button">+ Add New Row</button>
         <input
           id="searchInput"
@@ -340,13 +355,14 @@
   <script>
     const SUPABASE_URL = 'https://jlnedmqcvysknwzdfcsi.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_sPF0cV90uCDRwWI4ckIfLg_UPFlnzOV';
-    const TABLE_NAME = 'market_records';
+    const ALLOWED_TABLES = ['market_records', 'production_records', 'survey_table'];
     const READONLY_COLUMNS = new Set(['id', 'created_at', 'updated_at']);
 
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const userEmailEl = document.getElementById('userEmail');
     const signOutBtn = document.getElementById('signOutBtn');
+    const tableSelect = document.getElementById('tableSelect');
     const addRowBtn = document.getElementById('addRowBtn');
     const searchInput = document.getElementById('searchInput');
     const refreshBtn = document.getElementById('refreshBtn');
@@ -354,6 +370,7 @@
     const errorBox = document.getElementById('errorBox');
     const contentArea = document.getElementById('contentArea');
 
+    let currentTable = ALLOWED_TABLES[0];
     let allRows = [];
     let columns = [];
 
@@ -405,7 +422,7 @@
 
       cellEl.classList.remove('saved-cell', 'error-cell');
       cellEl.classList.add('saving-cell');
-      statusText.textContent = 'Saving to Supabase...';
+      statusText.textContent = `Saving to ${currentTable}...`;
       clearError();
 
       if (row._isDraft) {
@@ -420,7 +437,7 @@
         });
 
         const { data, error } = await db
-          .from(TABLE_NAME)
+          .from(currentTable)
           .insert(payload)
           .select()
           .single();
@@ -442,7 +459,7 @@
       }
 
       const { data, error } = await db
-        .from(TABLE_NAME)
+        .from(currentTable)
         .update({ [col]: nextVal })
         .eq('id', row.id)
         .select()
@@ -475,13 +492,13 @@
     function renderTable(rowsToShow) {
       if (!columns.length) {
         contentArea.className = 'message';
-        contentArea.textContent = `No columns found in "${TABLE_NAME}".`;
+        contentArea.textContent = `No columns found in "${currentTable}".`;
         return;
       }
 
       if (!rowsToShow.length) {
         contentArea.className = 'message';
-        contentArea.textContent = 'No matching rows. Click "+ Add New Row" to enter a record.';
+        contentArea.textContent = `No matching rows in "${currentTable}". Click "+ Add New Row" to enter a record.`;
         return;
       }
 
@@ -533,24 +550,23 @@
       });
       allRows.unshift(draft);
       renderTable(getFilteredRows());
-      statusText.textContent = 'Draft row added — edit a cell to save automatically';
+      statusText.textContent = `Draft row added to ${currentTable} — edit a cell to save`;
     }
 
     async function loadRecords() {
       clearError();
-      statusText.textContent = 'Fetching data...';
+      statusText.textContent = `Fetching ${currentTable}...`;
 
       const { data, error } = await db
-        .from(TABLE_NAME)
+        .from(currentTable)
         .select('*')
-        .order('id', { ascending: true })
         .limit(200);
 
       if (error) {
         statusText.textContent = 'Error loading data';
         showError(error);
         contentArea.className = 'message';
-        contentArea.textContent = 'Could not load records.';
+        contentArea.textContent = `Could not load records from "${currentTable}".`;
         return;
       }
 
@@ -564,10 +580,12 @@
             return set;
           }, new Set())
         );
+      } else {
+        columns = [];
       }
 
       renderTable(getFilteredRows());
-      statusText.textContent = `${allRows.length} rows ready`;
+      statusText.textContent = `${currentTable}: ${allRows.length} rows ready`;
     }
 
     async function initAuthAndLoad() {
@@ -590,6 +608,14 @@
     signOutBtn.addEventListener('click', async () => {
       await db.auth.signOut();
       window.location.replace('login.html');
+    });
+
+    tableSelect.addEventListener('change', () => {
+      const selected = tableSelect.value;
+      if (!ALLOWED_TABLES.includes(selected)) return;
+      currentTable = selected;
+      searchInput.value = '';
+      loadRecords();
     });
 
     addRowBtn.addEventListener('click', addDraftRow);
