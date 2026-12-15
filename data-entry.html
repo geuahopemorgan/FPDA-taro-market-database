@@ -9,12 +9,16 @@
     :root {
       --fpda-green: #0F8C58;
       --fpda-dark: #0B6B43;
+      --fpda-darker: #085435;
       --fpda-sage: #96B87A;
       --fpda-sage-hover: #85a869;
+      --fpda-tint: #eef6f1;
       --card-bg: #ffffff;
       --text-dark: #162920;
       --text-muted: #4b6357;
       --border: #d4e3db;
+      --draft-bg: #f6faee;
+      --draft-border: #96B87A;
       --error-bg: #fdf2f2;
       --error-text: #9b1c1c;
     }
@@ -36,19 +40,19 @@
 
     .top-banner {
       background-color: var(--fpda-sage);
-      color: #2c3e26;
+      color: #22331d;
       font-weight: 700;
-      font-size: 0.85rem;
-      letter-spacing: 0.04em;
-      padding: 0.55rem 1.25rem;
+      font-size: 0.8rem;
+      letter-spacing: 0.05em;
+      padding: 0.5rem 1rem;
       text-transform: uppercase;
     }
 
     .container {
-      max-width: 1280px;
+      max-width: 1360px;
       width: 100%;
       margin: 0 auto;
-      padding: 0 1rem;
+      padding: 0 1.15rem;
     }
 
     .top-banner .container {
@@ -60,7 +64,7 @@
     }
 
     header {
-      padding: 1.4rem 0 1.15rem;
+      padding: 1.25rem 0 1.1rem;
       border-bottom: 1px solid rgba(255, 255, 255, 0.18);
     }
 
@@ -75,22 +79,23 @@
     .brand-row {
       display: flex;
       align-items: center;
-      gap: 1.1rem;
+      gap: 1rem;
       flex-wrap: wrap;
     }
 
     .brand-logo {
-      width: 70px;
-      height: 70px;
+      width: 64px;
+      height: 64px;
       object-fit: contain;
       border-radius: 50%;
-      background-color: var(--fpda-green);
+      background-color: #ffffff;
+      padding: 2px;
       flex-shrink: 0;
     }
 
     header h1 {
-      margin: 0 0 0.2rem;
-      font-size: 1.5rem;
+      margin: 0 0 0.15rem;
+      font-size: 1.45rem;
       font-weight: 700;
       color: #ffffff;
     }
@@ -98,7 +103,7 @@
     header p {
       margin: 0;
       color: rgba(255, 255, 255, 0.9);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
     .user-bar {
@@ -106,105 +111,209 @@
       align-items: center;
       gap: 0.75rem;
       background-color: var(--fpda-dark);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       padding: 0.5rem 0.85rem;
-      border-radius: 6px;
-      font-size: 0.86rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
     }
 
     .signout-btn {
-      background-color: rgba(255, 255, 255, 0.16);
+      background-color: rgba(255, 255, 255, 0.15);
       color: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.35);
       padding: 0.35rem 0.7rem;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
     }
 
     .signout-btn:hover {
-      background-color: rgba(255, 255, 255, 0.28);
+      background-color: rgba(255, 255, 255, 0.26);
     }
 
     main.container {
       padding-top: 1.25rem;
-      padding-bottom: 3rem;
+      padding-bottom: 2.5rem;
       flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
     }
 
     .toolbar {
       background-color: var(--fpda-dark);
-      padding: 0.95rem 1.15rem;
-      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 0.9rem 1.1rem;
+      border-radius: 10px;
       display: flex;
       flex-wrap: wrap;
-      gap: 0.75rem;
+      gap: 0.85rem;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 1.15rem;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
     }
 
-    .controls-left {
+    .controls-group {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.6rem;
-      flex: 1 1 360px;
+      gap: 0.65rem;
+      align-items: flex-end;
+      flex: 1 1 480px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .field-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: rgba(255, 255, 255, 0.78);
+      font-weight: 700;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 0.4rem;
       align-items: center;
     }
 
     select,
     input[type="search"] {
       padding: 0.55rem 0.8rem;
-      border: 1px solid rgba(255, 255, 255, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.35);
       border-radius: 6px;
-      background-color: var(--fpda-dark);
+      background-color: var(--fpda-darker);
       color: #ffffff;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    select:focus,
+    input[type="search"]:focus {
+      border-color: var(--fpda-sage);
+      box-shadow: 0 0 0 2px rgba(150, 184, 122, 0.3);
     }
 
     select {
-      min-width: 195px;
+      min-width: 190px;
       font-weight: 600;
     }
 
     input[type="search"] {
-      flex: 1 1 200px;
+      min-width: 210px;
+      flex: 1 1 190px;
     }
 
     input[type="search"]::placeholder {
-      color: rgba(255, 255, 255, 0.75);
+      color: rgba(255, 255, 255, 0.68);
+    }
+
+    .action-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
     }
 
     button {
-      padding: 0.55rem 1rem;
+      padding: 0.56rem 0.9rem;
       border: none;
       border-radius: 6px;
       background-color: var(--fpda-sage);
-      color: #1f3319;
-      font-size: 0.85rem;
+      color: #1c2e17;
+      font-size: 0.78rem;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
       cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.05s ease;
     }
 
-    button:hover {
+    button:hover:not(:disabled) {
       background-color: var(--fpda-sage-hover);
     }
 
-    .status {
-      font-size: 0.9rem;
-      color: rgba(255, 255, 255, 0.95);
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background-color: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .btn-warn {
+      background-color: #f3e8b8;
+      color: #3b2f06;
+    }
+
+    .btn-warn:hover:not(:disabled) {
+      background-color: #e9da9a;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background-color: var(--fpda-darker);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 0.45rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.84rem;
       font-weight: 600;
+      color: #ffffff;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--fpda-sage);
+      flex-shrink: 0;
     }
 
     .card {
       background-color: var(--card-bg);
       color: var(--text-dark);
-      border-radius: 8px;
+      border-radius: 10px;
       overflow: hidden;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+    }
+
+    .card-header {
+      background-color: var(--fpda-tint);
+      border-bottom: 1px solid var(--border);
+      padding: 0.7rem 1.1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .table-title {
+      font-weight: 700;
+      color: var(--fpda-dark);
+      font-size: 0.92rem;
     }
 
     .table-wrap {
-      overflow-x: auto;
+      overflow: auto;
+      max-height: 65vh;
     }
 
     table {
@@ -214,34 +323,66 @@
     }
 
     th, td {
-      padding: 0.6rem 0.8rem;
+      padding: 0.62rem 0.85rem;
       text-align: left;
       border-bottom: 1px solid var(--border);
       white-space: nowrap;
     }
 
     th {
-      background-color: #e7f2ec;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background-color: #e4f0e9;
       font-weight: 700;
       text-transform: uppercase;
-      font-size: 0.76rem;
-      letter-spacing: 0.03em;
+      font-size: 0.74rem;
+      letter-spacing: 0.04em;
       color: var(--fpda-dark);
+      border-bottom: 2px solid #c3d9cd;
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: #fafcfb;
+    }
+
+    tbody tr:hover {
+      background-color: #f0f8f4;
+    }
+
+    tbody tr.draft-row {
+      background-color: var(--draft-bg);
+    }
+
+    tbody tr.draft-row td:first-child {
+      border-left: 4px solid var(--draft-border);
     }
 
     td.readonly-cell {
-      background-color: #f7faf8;
+      background-color: #f4f7f5;
       color: var(--text-muted);
       font-weight: 600;
     }
 
+    .draft-badge {
+      display: inline-block;
+      background-color: var(--fpda-sage);
+      color: #1c2e17;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.1rem 0.45rem;
+      border-radius: 4px;
+      letter-spacing: 0.03em;
+    }
+
     td.editable-cell {
       cursor: text;
-      min-width: 120px;
+      min-width: 130px;
     }
 
     td.editable-cell:hover {
-      background-color: #eef7f2;
+      background-color: #e6f3ec;
     }
 
     td.editable-cell:focus {
@@ -251,22 +392,23 @@
     }
 
     td.saving-cell {
-      background-color: #fff8db;
+      background-color: #fff8db !important;
     }
 
     td.saved-cell {
-      background-color: #dcfce7;
+      background-color: #dcfce7 !important;
       transition: background-color 0.8s ease;
     }
 
     td.error-cell {
-      background-color: #fee2e2;
+      background-color: #fee2e2 !important;
     }
 
     .message {
-      padding: 2rem 1.5rem;
+      padding: 2.25rem 1.5rem;
       text-align: center;
       color: var(--text-muted);
+      font-size: 0.92rem;
     }
 
     .error-box {
@@ -275,16 +417,15 @@
       border: 1px solid #f8b4b4;
       border-radius: 8px;
       padding: 0.9rem 1.15rem;
-      margin-bottom: 1.15rem;
       white-space: pre-wrap;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
     }
 
     footer {
       background-color: var(--fpda-dark);
       color: rgba(255, 255, 255, 0.85);
-      font-size: 0.85rem;
-      padding: 1.1rem 0;
+      font-size: 0.84rem;
+      padding: 1rem 0;
       text-align: center;
     }
   </style>
@@ -308,7 +449,7 @@
         />
         <div>
           <h1>FPDA Taro Market Database</h1>
-          <p>Select a table and edit or add rows — changes save automatically</p>
+          <p>Select a table, click any cell to edit, or add a row — changes save automatically</p>
         </div>
       </div>
 
@@ -320,30 +461,53 @@
   </header>
 
   <main class="container">
-    <div class="toolbar">
-      <div class="controls-left">
-        <select id="tableSelect" aria-label="Select database table">
-          <option value="market_records">market_records</option>
-          <option value="production_records">production_records</option>
-          <option value="survey_table">survey_table</option>
-        </select>
-        <button id="addRowBtn" type="button">+ Add New Row</button>
-        <input
-          id="searchInput"
-          type="search"
-          placeholder="Filter rows..."
-          aria-label="Filter rows"
-        />
-        <button id="refreshBtn" type="button">Refresh</button>
+    <section class="toolbar" aria-label="Table controls">
+      <div class="controls-group">
+        <div class="field-group">
+          <label for="tableSelect" class="field-label">Active Table</label>
+          <select id="tableSelect" aria-label="Select database table">
+            <option value="market_records">market_records</option>
+            <option value="production_records">production_records</option>
+            <option value="survey_table">survey_table</option>
+          </select>
+        </div>
+
+        <div class="field-group" style="flex: 1 1 220px;">
+          <label for="searchInput" class="field-label">Filter Records</label>
+          <div class="search-row">
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="Search by name, location, date..."
+              aria-label="Filter rows"
+            />
+            <button id="clearSearchBtn" type="button" class="btn-secondary" title="Clear filter">Clear</button>
+          </div>
+        </div>
+
+        <div class="action-buttons">
+          <button id="addRowBtn" type="button">+ Add New Row</button>
+          <button id="discardDraftBtn" type="button" class="btn-warn" disabled>Discard Draft</button>
+          <button id="refreshBtn" type="button" class="btn-secondary">Refresh</button>
+          <button id="exportCsvBtn" type="button" class="btn-secondary">Export CSV</button>
+        </div>
       </div>
-      <div id="statusText" class="status">Verifying access...</div>
-    </div>
+
+      <div class="status-pill" role="status" aria-live="polite">
+        <span class="status-dot"></span>
+        <span id="statusText">Verifying access...</span>
+      </div>
+    </section>
 
     <div id="errorBox" class="error-box" hidden></div>
 
-    <div class="card">
+    <section class="card" aria-label="Records grid">
+      <div class="card-header">
+        <span id="tableSummaryTitle" class="table-title">Loading table...</span>
+        <span id="rowCountBadge">0 rows</span>
+      </div>
       <div id="contentArea" class="message">Verifying user session...</div>
-    </div>
+    </section>
   </main>
 
   <footer>
@@ -364,11 +528,16 @@
     const signOutBtn = document.getElementById('signOutBtn');
     const tableSelect = document.getElementById('tableSelect');
     const addRowBtn = document.getElementById('addRowBtn');
+    const discardDraftBtn = document.getElementById('discardDraftBtn');
     const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
     const refreshBtn = document.getElementById('refreshBtn');
+    const exportCsvBtn = document.getElementById('exportCsvBtn');
     const statusText = document.getElementById('statusText');
     const errorBox = document.getElementById('errorBox');
     const contentArea = document.getElementById('contentArea');
+    const tableSummaryTitle = document.getElementById('tableSummaryTitle');
+    const rowCountBadge = document.getElementById('rowCountBadge');
 
     let currentTable = ALLOWED_TABLES[0];
     let allRows = [];
@@ -380,6 +549,10 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    function formatHeaderLabel(col) {
+      return col.replace(/_/g, ' ');
     }
 
     function normalizeValue(rawText) {
@@ -406,6 +579,22 @@
     function clearError() {
       errorBox.hidden = true;
       errorBox.textContent = '';
+    }
+
+    function syncButtonStates() {
+      const hasDraft = allRows.some((r) => r._isDraft);
+      discardDraftBtn.disabled = !hasDraft;
+      clearSearchBtn.disabled = searchInput.value.trim() === '';
+      exportCsvBtn.disabled = !columns.length || getFilteredRows().length === 0;
+    }
+
+    function updateMetaHeader(rowsToShow) {
+      tableSummaryTitle.textContent = currentTable;
+      const savedCount = allRows.filter((r) => !r._isDraft).length;
+      const draftCount = allRows.filter((r) => r._isDraft).length;
+      const draftText = draftCount ? ` · ${draftCount} draft` : '';
+      rowCountBadge.textContent = `Showing ${rowsToShow.length} of ${savedCount} saved rows${draftText}`;
+      syncButtonStates();
     }
 
     async function saveCell(cellEl, rowIndex, col) {
@@ -478,6 +667,7 @@
       cellEl.innerText = formatDisplay(data[col]);
       cellEl.classList.add('saved-cell');
       statusText.textContent = 'Saved ✓';
+      updateMetaHeader(getFilteredRows());
       setTimeout(() => cellEl.classList.remove('saved-cell'), 1200);
     }
 
@@ -485,11 +675,14 @@
       const term = searchInput.value.trim().toLowerCase();
       if (!term) return allRows;
       return allRows.filter((row) =>
+        row._isDraft ||
         columns.some((col) => formatDisplay(row[col]).toLowerCase().includes(term))
       );
     }
 
     function renderTable(rowsToShow) {
+      updateMetaHeader(rowsToShow);
+
       if (!columns.length) {
         contentArea.className = 'message';
         contentArea.textContent = `No columns found in "${currentTable}".`;
@@ -503,24 +696,27 @@
       }
 
       const thead = `<thead><tr>${columns
-        .map((col) => `<th>${escapeHtml(col)}</th>`)
+        .map((col) => `<th title="${escapeHtml(col)}">${escapeHtml(formatHeaderLabel(col))}</th>`)
         .join('')}</tr></thead>`;
 
       const tbodyHtml = rowsToShow
         .map((row) => {
           const actualIndex = allRows.indexOf(row);
+          const rowClass = row._isDraft ? ' class="draft-row"' : '';
           const cellsHtml = columns
             .map((col) => {
               const isReadonly = READONLY_COLUMNS.has(col);
               const valText = escapeHtml(formatDisplay(row[col]));
               if (isReadonly) {
-                const label = row._isDraft && col === 'id' ? 'New' : valText;
+                const label = row._isDraft && col === 'id'
+                  ? '<span class="draft-badge">New</span>'
+                  : valText;
                 return `<td class="readonly-cell">${label}</td>`;
               }
               return `<td class="editable-cell" contenteditable="true" data-row="${actualIndex}" data-col="${escapeHtml(col)}">${valText}</td>`;
             })
             .join('');
-          return `<tr>${cellsHtml}</tr>`;
+          return `<tr${rowClass}>${cellsHtml}</tr>`;
         })
         .join('');
 
@@ -551,6 +747,61 @@
       allRows.unshift(draft);
       renderTable(getFilteredRows());
       statusText.textContent = `Draft row added to ${currentTable} — edit a cell to save`;
+
+      const firstEditable = contentArea.querySelector('tbody tr.draft-row td.editable-cell');
+      if (firstEditable) {
+        firstEditable.focus();
+      }
+    }
+
+    function discardDraftRows() {
+      const beforeCount = allRows.length;
+      allRows = allRows.filter((r) => !r._isDraft);
+      if (allRows.length !== beforeCount) {
+        renderTable(getFilteredRows());
+        statusText.textContent = 'Unsaved draft row discarded';
+      }
+    }
+
+    function exportVisibleCsv() {
+      const rowsToExport = getFilteredRows().filter((r) => !r._isDraft);
+      if (!columns.length || !rowsToExport.length) return;
+
+      const escapeCsv = (val) => {
+        const str = formatDisplay(val);
+        return `"${str.replace(/"/g, '""')}"`;
+      };
+
+      const headerLine = columns.map(escapeCsv).join(',');
+      const dataLines = rowsToExport.map((row) =>
+        columns.map((col) => escapeCsv(row[col])).join(',')
+      );
+      const csvContent = [headerLine, ...dataLines].join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const stamp = new Date().toISOString().slice(0, 10);
+      link.href = url;
+      link.download = `${currentTable}-${stamp}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      statusText.textContent = `Exported ${rowsToExport.length} rows to CSV`;
+    }
+
+    async function fetchTableColumns(tableName) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/`, {
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+        }
+      });
+      if (!res.ok) return [];
+      const spec = await res.json();
+      const props = spec?.definitions?.[tableName]?.properties || {};
+      return Object.keys(props);
     }
 
     async function loadRecords() {
@@ -567,6 +818,7 @@
         showError(error);
         contentArea.className = 'message';
         contentArea.textContent = `Could not load records from "${currentTable}".`;
+        syncButtonStates();
         return;
       }
 
@@ -581,11 +833,11 @@
           }, new Set())
         );
       } else {
-        columns = [];
+        columns = await fetchTableColumns(currentTable);
       }
 
       renderTable(getFilteredRows());
-      statusText.textContent = `${currentTable}: ${allRows.length} rows ready`;
+      statusText.textContent = `${currentTable} ready`;
     }
 
     async function initAuthAndLoad() {
@@ -619,8 +871,15 @@
     });
 
     addRowBtn.addEventListener('click', addDraftRow);
+    discardDraftBtn.addEventListener('click', discardDraftRows);
     searchInput.addEventListener('input', () => renderTable(getFilteredRows()));
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      renderTable(getFilteredRows());
+      searchInput.focus();
+    });
     refreshBtn.addEventListener('click', loadRecords);
+    exportCsvBtn.addEventListener('click', exportVisibleCsv);
 
     initAuthAndLoad();
   </script>
