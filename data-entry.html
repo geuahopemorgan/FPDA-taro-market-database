@@ -581,7 +581,7 @@
           }, new Set())
         );
       } else {
-        columns = await fetchTableColumns(currentTable);
+        columns = [];
       }
 
       renderTable(getFilteredRows());
